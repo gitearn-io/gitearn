@@ -92,6 +92,19 @@ class ItemsPublic(SQLModel):
     count: int
 
 
+class SearchResultPublic(SQLModel):
+    id: int
+    type: str
+    title: str
+    subtitle: str | None = None
+    path: str
+
+
+class SearchResultsPublic(SQLModel):
+    data: list[SearchResultPublic]
+    count: int
+
+
 # Generic message
 class Message(SQLModel):
     message: str
