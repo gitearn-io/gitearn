@@ -45,6 +45,23 @@ export type ItemsPublic = {
 
 
 
+export type SearchResult = {
+	type: string;
+	id: number;
+	title: string;
+	description?: string | null;
+	url: string;
+};
+
+
+
+export type SearchResultsPublic = {
+	data: Array<SearchResult>;
+	count: number;
+};
+
+
+
 export type Message = {
 	message: string;
 };
@@ -129,4 +146,3 @@ export type ValidationError = {
 	msg: string;
 	type: string;
 };
-
