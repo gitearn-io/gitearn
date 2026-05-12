@@ -1,3 +1,5 @@
+from typing import Literal
+
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -89,6 +91,18 @@ class ItemPublic(ItemBase):
 
 class ItemsPublic(SQLModel):
     data: list[ItemPublic]
+    count: int
+
+
+class SearchResult(SQLModel):
+    type: Literal["item", "user"]
+    id: int
+    title: str
+    description: str | None = None
+
+
+class SearchResultsPublic(SQLModel):
+    data: list[SearchResult]
     count: int
 
 
