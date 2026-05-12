@@ -15,7 +15,7 @@ import { Link } from "@tanstack/react-router"
 import { useMemo, useState } from "react"
 import { FaSearch } from "react-icons/fa"
 
-import { ItemsService, type UserPublic, UsersService } from "../../client"
+import { SearchService, type UserPublic } from "../../client"
 
 type SearchResult = {
   id: string
@@ -49,17 +49,10 @@ const GlobalSearch = () => {
   const borderColor = useColorModeValue("gray.200", "whiteAlpha.300")
   const dimColor = useColorModeValue("gray.600", "gray.400")
 
-  const itemsQuery = useQuery({
-    queryKey: ["items"],
-    queryFn: () => ItemsService.readItems({}),
+  const searchQuery = useQuery({
+    queryKey: ["globalSearch", normalizedQuery],
+    queryFn: () => SearchService.search({ q: normalizedQuery }),
     enabled: hasQuery,
-    staleTime: 30_000,
-  })
-
-  const usersQuery = useQuery({
-    queryKey: ["users"],
-    queryFn: () => UsersService.readUsers({}),
-    enabled: hasQuery && Boolean(currentUser?.is_superuser),
     staleTime: 30_000,
   })
 
@@ -106,54 +99,24 @@ const GlobalSearch = () => {
       matchesQuery(normalizedQuery, [page.title, page.description, page.path]),
     )
 
-    const matchingItems =
-      itemsQuery.data?.data
-        .filter((item) =>
-          matchesQuery(normalizedQuery, [
-            item.id,
-            item.title,
-            item.description,
-          ]),
-        )
-        .map((item) => ({
-          id: `item-${item.id}`,
-          title: item.title,
-          description: item.description || `Item #${item.id}`,
-          category: "Item" as const,
-          path: "/items",
-        })) ?? []
+    const recordResults =
+      searchQuery.data?.data.map((result) => ({
+        id: result.id,
+        title: result.title,
+        description: result.description || result.category,
+        category: result.category as SearchResult["category"],
+        path: result.path,
+      })) ?? []
 
-    const matchingUsers =
-      usersQuery.data?.data
-        .filter((user) =>
-          matchesQuery(normalizedQuery, [
-            user.id,
-            user.full_name,
-            user.email,
-            user.is_superuser ? "Superuser" : "User",
-            user.is_active ? "Active" : "Inactive",
-          ]),
-        )
-        .map((user) => ({
-          id: `user-${user.id}`,
-          title: user.full_name || user.email,
-          description: `${user.email} - ${
-            user.is_superuser ? "Superuser" : "User"
-          }`,
-          category: "User" as const,
-          path: "/admin",
-        })) ?? []
-
-    return [...matchingPages, ...matchingItems, ...matchingUsers].slice(0, 8)
+    return [...matchingPages, ...recordResults].slice(0, 8)
   }, [
     currentUser?.is_superuser,
     hasQuery,
-    itemsQuery.data?.data,
     normalizedQuery,
-    usersQuery.data?.data,
+    searchQuery.data?.data,
   ])
 
-  const isLoading = hasQuery && (itemsQuery.isFetching || usersQuery.isFetching)
+  const isLoading = hasQuery && searchQuery.isFetching
   const showResults = isFocused && hasQuery
 
   return (
