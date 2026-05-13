@@ -92,6 +92,11 @@ class ItemsPublic(SQLModel):
     count: int
 
 
+class SearchResultsPublic(SQLModel):
+    items: list[ItemPublic]
+    users: list[UserPublic]
+
+
 # Generic message
 class Message(SQLModel):
     message: str
