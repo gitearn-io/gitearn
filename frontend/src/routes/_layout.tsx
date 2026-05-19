@@ -1,6 +1,7 @@
 import { Flex, Spinner } from "@chakra-ui/react"
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router"
 
+import GlobalSearch from "../components/Common/GlobalSearch"
 import Sidebar from "../components/Common/Sidebar"
 import UserMenu from "../components/Common/UserMenu"
 import useAuth, { isLoggedIn } from "../hooks/useAuth"
@@ -27,7 +28,10 @@ function Layout() {
           <Spinner size="xl" color="ui.main" />
         </Flex>
       ) : (
-        <Outlet />
+        <>
+          <GlobalSearch />
+          <Outlet />
+        </>
       )}
       <UserMenu />
     </Flex>
