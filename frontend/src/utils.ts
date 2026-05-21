@@ -35,8 +35,25 @@ export const confirmPasswordRules = (
   }
 
   if (isRequired) {
-    rules.required = "Password confirmation is required";
+    rules.required = "Password confirmation is required"
   }
 
-  return rules;
+  return rules
+}
+
+export const matchesSearchTerm = (
+  values: Array<boolean | number | string | null | undefined>,
+  searchTerm: string,
+) => {
+  const normalizedSearchTerm = searchTerm.trim().toLowerCase()
+
+  if (!normalizedSearchTerm) {
+    return true
+  }
+
+  return values.some((value) =>
+    String(value ?? "")
+      .toLowerCase()
+      .includes(normalizedSearchTerm),
+  )
 }
