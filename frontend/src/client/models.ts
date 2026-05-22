@@ -45,6 +45,15 @@ export type ItemsPublic = {
 
 
 
+export type SearchResultsPublic = {
+	items: Array<ItemPublic>;
+	users: Array<UserPublic>;
+	item_count: number;
+	user_count: number;
+};
+
+
+
 export type Message = {
 	message: string;
 };
