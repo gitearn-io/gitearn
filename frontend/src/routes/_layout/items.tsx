@@ -7,6 +7,7 @@ import {
   TableContainer,
   Tbody,
   Td,
+  Text,
   Th,
   Thead,
   Tr,
@@ -14,7 +15,7 @@ import {
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 
-import { Suspense } from "react"
+import { Suspense, useMemo, useState } from "react"
 import { ErrorBoundary } from "react-error-boundary"
 import { ItemsService } from "../../client"
 import ActionsMenu from "../../components/Common/ActionsMenu"
@@ -24,15 +25,36 @@ export const Route = createFileRoute("/_layout/items")({
   component: Items,
 })
 
-function ItemsTableBody() {
+function ItemsTableBody({ searchQuery }: { searchQuery: string }) {
   const { data: items } = useSuspenseQuery({
     queryKey: ["items"],
     queryFn: () => ItemsService.readItems({}),
   })
 
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase()
+
+    if (!query) {
+      return items.data
+    }
+
+    return items.data.filter((item) =>
+      [item.id, item.title, item.description]
+        .filter(Boolean)
+        .some((value) => String(value).toLowerCase().includes(query)),
+    )
+  }, [items.data, searchQuery])
+
   return (
     <Tbody>
-      {items.data.map((item) => (
+      {filteredItems.length === 0 && (
+        <Tr>
+          <Td colSpan={4}>
+            <Text color="ui.dim">No items found.</Text>
+          </Td>
+        </Tr>
+      )}
+      {filteredItems.map((item) => (
         <Tr key={item.id}>
           <Td>{item.id}</Td>
           <Td>{item.title}</Td>
@@ -47,7 +69,7 @@ function ItemsTableBody() {
     </Tbody>
   )
 }
-function ItemsTable() {
+function ItemsTable({ searchQuery }: { searchQuery: string }) {
   return (
     <TableContainer>
       <Table size={{ base: "sm", md: "md" }}>
@@ -85,7 +107,7 @@ function ItemsTable() {
               </Tbody>
             }
           >
-            <ItemsTableBody />
+            <ItemsTableBody searchQuery={searchQuery} />
           </Suspense>
         </ErrorBoundary>
       </Table>
@@ -94,14 +116,20 @@ function ItemsTable() {
 }
 
 function Items() {
+  const [searchQuery, setSearchQuery] = useState("")
+
   return (
     <Container maxW="full">
       <Heading size="lg" textAlign={{ base: "center", md: "left" }} pt={12}>
         Items Management
       </Heading>
 
-      <Navbar type={"Item"} />
-      <ItemsTable />
+      <Navbar
+        type={"Item"}
+        searchValue={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
+      <ItemsTable searchQuery={searchQuery} />
     </Container>
   )
 }
