@@ -3,6 +3,7 @@ import { FaPlus } from "react-icons/fa"
 
 import AddUser from "../Admin/AddUser"
 import AddItem from "../Items/AddItem"
+import GlobalSearch from "./GlobalSearch"
 
 interface NavbarProps {
   type: string
@@ -14,14 +15,8 @@ const Navbar = ({ type }: NavbarProps) => {
 
   return (
     <>
-      <Flex py={8} gap={4}>
-        {/* TODO: Complete search functionality */}
-        {/* <InputGroup w={{ base: '100%', md: 'auto' }}>
-                    <InputLeftElement pointerEvents='none'>
-                        <Icon as={FaSearch} color='ui.dim' />
-                    </InputLeftElement>
-                    <Input type='text' placeholder='Search' fontSize={{ base: 'sm', md: 'inherit' }} borderRadius='8px' />
-                </InputGroup> */}
+      <Flex py={8} gap={4} flexDir={{ base: "column", md: "row" }}>
+        <GlobalSearch />
         <Button
           variant="primary"
           gap={1}
